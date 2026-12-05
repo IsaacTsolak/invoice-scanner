@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 from datetime import date, timedelta
-from sheet_utils import connect, load_products
+from sheet_utils import connect, load_products, get_or_create_tab
 
 st.set_page_config(page_title="Bar Inventory", layout="wide")
 
@@ -15,8 +15,8 @@ COUNT_COLS = ["Date", "Product", "Front", "Back", "Total"]
 def load_data():
     sheet, worksheet = connect()
     products = pd.DataFrame(load_products(worksheet))
-    deliveries = pd.DataFrame(sheet.worksheet("Deliveries Log").get_all_records(), columns=DELIVERY_COLS)
-    counts = pd.DataFrame(sheet.worksheet("Counts Log").get_all_records(), columns=COUNT_COLS)
+    deliveries = pd.DataFrame(get_or_create_tab(sheet, "Deliveries Log", DELIVERY_COLS).get_all_records(), columns=DELIVERY_COLS)
+    counts = pd.DataFrame(get_or_create_tab(sheet, "Counts Log", COUNT_COLS).get_all_records(), columns=COUNT_COLS)
     return products, deliveries, counts
 
 
