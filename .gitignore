@@ -1,3 +1,5 @@
 venv/
 *.json
 .env
+invoices/
+__pycache__/

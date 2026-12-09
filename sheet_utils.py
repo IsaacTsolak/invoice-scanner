@@ -68,8 +68,8 @@ def read_invoice(path):
     with open(path) as f:
         for line in f:
             line = line.strip()
-            if line == "":
+            if line == "" or line.startswith("#"):
                 continue
-            name, qty = line.split(",")
+            name, qty = line.rsplit(",", 1)
             items.append({"name": name.strip(), "qty": float(qty)})
     return items

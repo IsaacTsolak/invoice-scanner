@@ -1,11 +1,4 @@
-Ancho Reyes Chile, 2
-Aperol, 2
-Bulleit, 1
-Combier Creme de Violette, 2
-Vida Mezcal, 2
-Jack Daniels, 2
-Kraken Black Spiced Rum, 2
-Licor 43, 2
+# Invoice 14296, 2026-11-25
 Mr Black Coffee Liqueur, 6
-Sailor Jerry, 2
-Titos, 6
+Toki Whisky, 2
+Titos, 12
