@@ -1,3 +1,6 @@
 gspread
 pandas
 streamlit
+google-genai
+python-dotenv
+pydantic
