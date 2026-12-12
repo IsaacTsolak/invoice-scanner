@@ -49,6 +49,7 @@ def load_products(worksheet):
             "par": to_number(row[5]),
             "cost": to_money(row[8]),
             "pour_cost": to_money(row[9]),
+            "shot_price": to_money(row[10]),
         })
 
     return products

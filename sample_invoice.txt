@@ -1,4 +1,18 @@
-# Invoice 14296, 2026-11-25
-Mr Black Coffee Liqueur, 6
+# Invoice 143524, 2026-12-10
+Aperol, 3
+Bacardi Superior, 4
+Banhez Mezcal, 1
+Campari, 3
+Casa Migos Reposado, 2
+4 Roses Bourbon, 6
+Grey Goose, 2
+Hendrick's, 2
+Jameson, 2
+Libelula Joven, 6
+Licor 43, 3
+Mr Black Coffee Liqueur, 2
+Rittenhouse, 4
 Toki Whisky, 2
-Titos, 12
+Tanqueray, 6
+Titos, 6
+Sweet Vermouth, 2

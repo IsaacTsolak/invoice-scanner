@@ -101,6 +101,21 @@ usage_cost["Cost used"] = usage_cost["Used"] * usage_cost["cost"]
 delivery_cost = added_view.merge(costs, on="Product", how="left")
 delivery_cost["Spend"] = delivery_cost["Qty"] * delivery_cost["cost"]
 
+pricing = products[["name", "cost", "pour_cost", "shot_price"]].dropna()
+pricing = pricing[pricing["pour_cost"] > 0].drop_duplicates("name").rename(columns={"name": "Product"})
+pricing["Pours per bottle"] = pricing["cost"] / pricing["pour_cost"]
+pricing["Profit per shot"] = pricing["shot_price"] - pricing["pour_cost"]
+pricing["Pour cost %"] = (pricing["pour_cost"] / pricing["shot_price"] * 100).round(1)
+
+profit = usage_view.merge(pricing, on="Product", how="inner")
+profit["Revenue"] = profit["Used"] * profit["Pours per bottle"] * profit["shot_price"]
+profit["Cost used"] = profit["Used"] * profit["cost"]
+profit["Profit"] = profit["Revenue"] - profit["Cost used"]
+
+total_revenue = profit["Revenue"].sum()
+total_profit = profit["Profit"].sum()
+pour_cost_pct = profit["Cost used"].sum() / total_revenue * 100 if total_revenue else 0
+
 
 # ---------- Header ----------
 
@@ -124,7 +139,7 @@ c4.metric("Invoice lines to review", len(needs_review))
 
 # ---------- Tabs ----------
 
-tab_order, tab_usage, tab_costs, tab_deliveries = st.tabs(["Ordering", "Usage", "Costs", "Deliveries"])
+tab_order, tab_usage, tab_costs, tab_profit, tab_deliveries = st.tabs(["Ordering", "Usage", "Costs", "Profit", "Deliveries"])
 
 with tab_order:
     left, right = st.columns(2)
@@ -189,6 +204,33 @@ with tab_costs:
 
     if not missing_cost.empty:
         st.caption(f"{len(missing_cost)} products have no cost in the sheet and aren't included in these totals.")
+
+with tab_profit:
+    st.caption("Estimate: assumes every 1.5 oz pour sold as a shot at its menu price. Only products with a shot price are included.")
+
+    p1, p2, p3 = st.columns(3)
+    p1.metric("Estimated sales", f"${total_revenue:,.2f}")
+    p2.metric("Estimated profit", f"${total_profit:,.2f}")
+    p3.metric("Pour cost %", f"{pour_cost_pct:.1f}%")
+
+    if profit.empty:
+        st.info("No usage for priced products in this period yet.")
+    else:
+        left, right = st.columns(2)
+        with left:
+            st.subheader("Estimated profit per day")
+            st.bar_chart(profit.groupby("Date")["Profit"].sum())
+        with right:
+            st.subheader("Top 10 by profit")
+            st.bar_chart(profit.groupby("Product")["Profit"].sum().nlargest(10))
+
+    st.subheader("Profit per shot")
+    st.dataframe(
+        pricing[["Product", "shot_price", "pour_cost", "Profit per shot", "Pour cost %"]]
+        .rename(columns={"shot_price": "Shot price", "pour_cost": "Pour cost"})
+        .sort_values("Pour cost %", ascending=False),
+        hide_index=True,
+    )
 
 with tab_deliveries:
     if not needs_review.empty:
